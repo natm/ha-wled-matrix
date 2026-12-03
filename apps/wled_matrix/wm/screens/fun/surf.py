@@ -27,7 +27,8 @@ can be drawn on demand. At night one still frame (mid-ride) is drawn.
 import math
 
 from ...utils.canvas import Canvas, scale
-from ...utils.noise import rand
+from ...utils.draw import ease, mix
+from ...utils.noise import noise, rand
 from ..base import Screen
 
 STYLES = {
@@ -122,22 +123,6 @@ TUMBLE = [
     [".s....", "..w.sh", "..wwh.", "..ww..", ".w..w.", "s....s"],
     [".....s", ".s..w.", ".www..", "hs.wws", "hh..w.", "...s.."],
 ]
-
-
-def mix(a, b, f):
-    return tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
-
-
-def noise(a, b, c=0):
-    """A cheap repeatable 0..255 for three whole numbers (per-pixel texture)."""
-    n = (a * 374761393 + b * 668265263 + c * 2246822519) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return (n ^ (n >> 16)) & 0xFF
-
-
-def smooth(x):
-    x = max(0.0, min(1.0, x))
-    return x * x * (3 - 2 * x)
 
 
 def colour(value, fallback):
@@ -392,7 +377,7 @@ def render_surf(cfg, width=64, height=64, t=0.0, night=False):
         pose = CROUCH if math.sin(ph) > 0.55 else STAND
         if wave.tube and r("tube") < 0.85:  # mid-ride, tuck into the tube for a few seconds
             t0 = paddle + popup + 3.0 + r("tube0") * max(0.5, t_end - paddle - popup - 8.5)
-            b = smooth((tau - t0) / 0.8) * smooth((t0 + 4.2 - tau) / 0.8)
+            b = ease((tau - t0) / 0.8) * ease((t0 + 4.2 - tau) / 0.8)
             cx, cy, rx, ry = wave.tube
             fx = cx + rx * 0.25 + 1.5 * math.sin(tau * 1.3)
             ff = (cy + ry * 0.75 - wave.y(fx, 0)) / max(1.0, BASE - wave.y(fx, 0))
@@ -401,7 +386,7 @@ def render_surf(cfg, width=64, height=64, t=0.0, night=False):
                 pose = CROUCH
         elif style == "rolling" and math.sin(ph * 0.31 + r("c") * 6) > 0.8:
             pose = CHEER  # cruising, arms up
-        drop = smooth((tau - paddle) / (popup + 0.9))  # dropping in from the top at the start
+        drop = ease((tau - paddle) / (popup + 0.9))  # dropping in from the top at the start
         x, f = start_x + (x - start_x) * drop, 0.06 + (f - 0.06) * drop
         if tau < paddle + popup:
             pose = CROUCH
@@ -420,7 +405,7 @@ def render_surf(cfg, width=64, height=64, t=0.0, night=False):
 
     long_board = 6 if style == "rolling" else 5
     if into < paddle:  # paddling in from the right, over the shoulder
-        k = smooth(into / paddle)
+        k = ease(into / paddle)
         x = width + 8 + (start_x - width - 8) * k
         y = wave.y(x, 0.06) + 0.8 * math.sin(t * 3)
         draw_board(x, y, 0.0, long_board)
@@ -435,9 +420,9 @@ def render_surf(cfg, width=64, height=64, t=0.0, night=False):
             x0, f0, pose = carve(t_end)
             k = (into - t_end) / ending
             x = x0 + (width + 10 - x0) * k * k
-            f = f0 + (-0.12 - f0) * smooth(k * 2.2)
+            f = f0 + (-0.12 - f0) * ease(k * 2.2)
             y = wave.y(x, f)
-            y2 = wave.y(x - 1, f0 + (-0.12 - f0) * smooth((k - 0.04) * 2.2))
+            y2 = wave.y(x - 1, f0 + (-0.12 - f0) * ease((k - 0.04) * 2.2))
             pose = CHEER if k > 0.25 else pose
         vy = (y - y2) / 0.12  # px/s down the face
         slope = max(-0.5, min(0.5, vy / 26.0))

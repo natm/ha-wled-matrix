@@ -22,6 +22,7 @@ import math
 from functools import lru_cache
 
 from ...utils.canvas import Canvas
+from ...utils.draw import mix
 from ...utils.noise import rand
 from ..base import Screen
 
@@ -105,10 +106,6 @@ FONT = {
     "R": ["110", "101", "110", "101", "101"],
     "H": ["101", "101", "111", "101", "101"],
 }
-
-
-def mix(a, b, k):
-    return tuple(int(a[i] + (b[i] - a[i]) * k) for i in range(3))
 
 
 @lru_cache(maxsize=3)

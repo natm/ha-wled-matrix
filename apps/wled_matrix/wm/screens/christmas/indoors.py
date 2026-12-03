@@ -2,36 +2,11 @@
 
 import math
 
+from ...utils.canvas import scale
+from ...utils.draw import TAU, add, clamp, disc, ease, ellipse, glow, hline, line, mix, rect, seg, tri, vgradient
 from ...utils.noise import rand
 from .common import NOTE
-from .gfx import (
-    PAL,
-    SKIN,
-    TAU,
-    add,
-    bg,
-    bigperson,
-    clamp,
-    cos,
-    dim,
-    disc,
-    ease,
-    edge_fade,
-    ellipse,
-    glow,
-    hline,
-    line,
-    mix,
-    person,
-    pine,
-    rect,
-    seg,
-    sin,
-    snow,
-    sprite,
-    tiny,
-    tri,
-)
+from .gfx import PAL, SKIN, bigperson, cos, edge_fade, person, pine, sin, snow, sprite, tiny
 
 # ---------------------------------------------------------------- toy factory
 TOYS = (
@@ -69,14 +44,14 @@ def gear(c, cx, cy, r, ang, col, teeth=8):
         x, y = cx + (r + 1.2) * cos(a), cy + (r + 1.2) * sin(a)
         rect(c, int(round(x - 0.5)), int(round(y - 0.5)), int(round(x + 0.5)), int(round(y + 0.5)), col)
     disc(c, cx, cy, max(1, r // 3), (30, 26, 40))
-    c.put(int(round(cx + r * 0.6 * cos(ang))), int(round(cy + r * 0.6 * sin(ang))), dim(col, 0.5))
+    c.put(int(round(cx + r * 0.6 * cos(ang))), int(round(cy + r * 0.6 * sin(ang))), scale(col, 0.5))
 
 
 def toy_factory(c, t):
     L = 8.0
     tt = t % L
     p = tt / L
-    bg(c, (26, 18, 40), (16, 12, 28))
+    vgradient(c, (26, 18, 40), (16, 12, 28))
     for x in range(0, 64, 16):
         rect(c, x, 0, x, 49, (20, 14, 32))
     gear(c, 55, 21, 6, TAU * p, (200, 150, 40))
@@ -144,7 +119,7 @@ def decorate(c, t):
     L = 14.0
     tt = (t + 3.0) % L
     p = tt / L
-    bg(c, (34, 14, 26), (22, 10, 20))
+    vgradient(c, (34, 14, 26), (22, 10, 20))
     rect(c, 2, 8, 14, 24, (60, 40, 30))
     rect(c, 3, 9, 13, 23, (6, 10, 34))
     rect(c, 8, 9, 8, 23, (60, 40, 30))
@@ -211,7 +186,7 @@ def decorate(c, t):
     reach = tt < 8 and int(tt / 0.8) % 2 == 1 and (tt / 0.8) % 1 > 0.5
     top = person(c, 46, 35, (60, 90, 200), None, arms=0 if tt > 11.2 else 2, face=-1, legs=(60, 50, 40))
     if 9.6 < tt <= 10.8:
-        line(c, 43, top + 1, 41 - 8 * ease(seg(tt, 9.8, 10.8)) + 2, (sy or 22) + 2, dim((60, 90, 200), 0.75))
+        line(c, 43, top + 1, 41 - 8 * ease(seg(tt, 9.8, 10.8)) + 2, (sy or 22) + 2, scale((60, 90, 200), 0.75))
     elif reach:
         c.put(42, top + 1, SKIN)
     # the child fetching baubles from the box
@@ -249,7 +224,7 @@ def crackers(c, t):
     L = 10.0
     tt = (t + 0.9) % L
     p = tt / L
-    bg(c, (16, 40, 32), (10, 24, 22))
+    vgradient(c, (16, 40, 32), (10, 24, 22))
     for x in range(0, 64, 8):  # holly garland
         for dx, dy in ((0, 3), (1, 4), (2, 5), (3, 5), (4, 5), (5, 4), (6, 3), (7, 2)):
             c.put(x + dx, dy, (20, 130, 60))
@@ -283,8 +258,8 @@ def crackers(c, t):
         else:
             rect(c, X - 3, cy - 4, X + 3, cy - 3, (90, 60, 40) if d < 0 else (230, 190, 90))
         hx = 32 + d * (10 + gap + lean) + shake
-        line(c, X - d * 4, cy + 6, hx, int(hy) + 1, dim(coat, 0.7))
-        line(c, X - d * 4, cy + 7, hx, int(hy) + 2, dim(coat, 0.7))
+        line(c, X - d * 4, cy + 6, hx, int(hy) + 1, scale(coat, 0.7))
+        line(c, X - d * 4, cy + 7, hx, int(hy) + 2, scale(coat, 0.7))
         rect(c, hx - 1, int(hy), hx, int(hy) + 2, SKIN)
     # the cracker
     Y = int(hy)
@@ -336,7 +311,7 @@ def crackers(c, t):
         c.put(32 + d * 12, 38, (235, 235, 225))
     for i in range(3):
         f = (p * 5 + i / 3) % 1
-        c.put(int(29 + i * 3 + sin(f * 6 + i) * 1.5), int(33 - f * 7), dim((150, 150, 165), 1 - f))
+        c.put(int(29 + i * 3 + sin(f * 6 + i) * 1.5), int(33 - f * 7), scale((150, 150, 165), 1 - f))
     for x in (20, 44):
         rect(c, x - 1, 42, x + 1, 43, (255, 210, 90))
         rect(c, x, 36, x, 41, (235, 230, 210))
@@ -356,7 +331,7 @@ def stockings(c, t):
     L = 12.0
     tt = (t + 1.0) % L
     p = tt / L
-    bg(c, (30, 18, 34), (20, 12, 24))
+    vgradient(c, (30, 18, 34), (20, 12, 24))
     # surround and mantel
     rect(c, 8, 24, 55, 57, (120, 50, 36))
     for y in range(24, 58, 4):
@@ -375,7 +350,7 @@ def stockings(c, t):
     fire(c, 22, 42, 54, 16, tt)
     for i in range(5):
         f = (p * 6 + i / 5) % 1
-        c.put(int(26 + i * 3 + sin(f * 9 + i) * 2), int(44 - f * 11), dim((255, 200, 80), 1 - f))
+        c.put(int(26 + i * 3 + sin(f * 9 + i) * 2), int(44 - f * 11), scale((255, 200, 80), 1 - f))
     # mantel: candle, clock, garland
     for x in range(6, 58, 2):
         c.put(x, 18 - (x // 2) % 2, (20, 120, 55))
@@ -459,7 +434,7 @@ def train(c, t):
     L = 12.0
     tt = t % L
     p = tt / L
-    bg(c, (26, 12, 30), (16, 8, 20))
+    vgradient(c, (26, 12, 30), (16, 8, 20))
     rect(c, 0, 50, 63, 63, (60, 34, 24))
     ellipse(c, 32, 55, 31, 7, (110, 24, 36))
     # back straight of the track, and the little train on it
@@ -470,7 +445,7 @@ def train(c, t):
         x = 32 + int((rand("tl", i, 2) * 2 - 1) * (y - 2) * 0.36)
         col = PAL["RYCPO"[i % 5]]
         on = rand("tl", i, int(tt * 2)) < 0.7
-        c.put(x, y, col if on else dim(col, 0.3))
+        c.put(x, y, col if on else scale(col, 0.3))
         if on:
             add(c, x + 1, y, col, 0.3)
             add(c, x, y + 1, col, 0.3)
@@ -493,7 +468,7 @@ def train(c, t):
             c.put(wx + 3, 47, (20, 20, 24))
         for i in range(3):
             f = (tt * 2 + i / 3) % 1
-            c.put(int(x + 4 + f * 5), int(41 - f * 5), dim((170, 170, 185), 1 - f))
+            c.put(int(x + 4 + f * 5), int(41 - f * 5), scale((170, 170, 185), 1 - f))
     for x, w, h, col, rb in ((8, 9, 7, "U", "Y"), (18, 6, 5, "R", "W"), (41, 7, 6, "V", "Y"), (49, 9, 8, "G", "R")):
         rect(c, x, 53 - h, x + w - 1, 52, PAL[col])
         rect(c, x + w // 2, 53 - h, x + w // 2, 52, PAL[rb])
@@ -509,7 +484,7 @@ def train(c, t):
         for k, (col, load) in enumerate((("U", "Y"), ("Y", "R"))):
             wx = x + 1 + k * 15
             rect(c, wx, 54, wx + 11, 58, PAL[col])
-            hline(c, wx, wx + 11, 54, dim(PAL[col], 0.6))
+            hline(c, wx, wx + 11, 54, scale(PAL[col], 0.6))
             rect(c, wx + 2, 50, wx + 5, 53, PAL[load])
             rect(c, wx + 3, 50, wx + 3, 53, (240, 240, 240))
             rect(c, wx + 7, 51 + (k % 2), wx + 9, 53, PAL["PG"[k]])
@@ -525,7 +500,7 @@ def train(c, t):
         hline(c, ex + 2, ex + 11, 59 + bobs, (200, 200, 210))
         for i in range(5):
             f = (tt * 1.5 + i / 5) % 1
-            disc(c, ex + 10 - f * 12, 49 - f * 12, 1 + f * 1.6, dim((160, 160, 178), 1 - f))
+            disc(c, ex + 10 - f * 12, 49 - f * 12, 1 + f * 1.6, scale((160, 160, 178), 1 - f))
 
 
 # ---------------------------------------------------------------- advent candles
@@ -533,7 +508,7 @@ def candles(c, t):
     L = 12.0
     tt = t % L
     p = tt / L
-    bg(c, (24, 10, 34), (12, 6, 20))
+    vgradient(c, (24, 10, 34), (12, 6, 20))
     rect(c, 22, 2, 41, 20, (70, 46, 30))
     rect(c, 23, 3, 40, 19, (6, 10, 36))
     snow(c, p, 30, "cw", ymax=20)
@@ -572,7 +547,7 @@ def candles(c, t):
             for k in range(4):
                 f = seg(tt, 11.0, 12.0)
                 yy = top - 3 - f * 12 - k * 2
-                c.put(int(x + 2 * f * 3 + sin(k + f * 6) * 1.5), int(yy), dim((150, 150, 170), (1 - f) * (1 - k / 5)))
+                c.put(int(x + 2 * f * 3 + sin(k + f * 6) * 1.5), int(yy), scale((150, 150, 170), (1 - f) * (1 - k / 5)))
     # the wreath
     for i in range(64):
         y = 51 + int(3 * sin(i * math.pi / 63))
@@ -611,7 +586,7 @@ def candles(c, t):
 def turkey(c, t):
     L = 12.0
     tt = (t + 1.0) % L
-    bg(c, (20, 36, 46), (12, 22, 30))
+    vgradient(c, (20, 36, 46), (12, 22, 30))
     for y in range(0, 22, 6):  # tiles
         hline(c, 0, 63, y, (14, 26, 36))
     for x in range(0, 64, 8):
@@ -657,7 +632,7 @@ def turkey(c, t):
         ellipse(c, x, y, 8, 5, tcol)
         ellipse(c, x - 2, y - 2, 4, 2, mix(tcol, (255, 235, 190), 0.35))
         for d in (-1, 1):
-            ellipse(c, x + d * 8, y + 2, 2.5, 2, dim(tcol, 0.82))
+            ellipse(c, x + d * 8, y + 2, 2.5, 2, scale(tcol, 0.82))
             c.put(x + d * 11, y, (240, 238, 225))
             c.put(x + d * 12, y - 1, (240, 238, 225))
 
@@ -683,7 +658,7 @@ def turkey(c, t):
         for i in range(7):
             f = (tt * 0.7 + i / 7) % 1
             bx = tx - 8 + i * 3 + sin(f * 6 + i) * 2
-            c.put(int(bx), int(ty - 6 - f * 12), dim((170, 175, 190), (1 - f) * min(1, (tt - 4.6))))
+            c.put(int(bx), int(ty - 6 - f * 12), scale((170, 175, 190), (1 - f) * min(1, (tt - 4.6))))
     if 4.0 <= tt < 5.2:
         tiny(c, "DING!", 44, 14 - int((tt - 4) * 3), (255, 230, 120), "center")
         for d in (-1, 1):
@@ -724,11 +699,11 @@ def diva(c, t):
     L = 8.0
     tt = t % L
     p = tt / L
-    bg(c, (20, 6, 40), (8, 4, 20))
+    vgradient(c, (20, 6, 40), (8, 4, 20))
     for i in range(46):  # glitter curtain
         x, y = int(rand("dv", i, 1) * 64), int(rand("dv", i, 2) * 46)
         tw = 0.5 + 0.5 * sin(TAU * (p * (2 + i % 3) + rand("dv", i, 3)))
-        c.put(x, y, dim((255, 210, 120) if i % 3 else (255, 130, 200), 0.15 + 0.6 * tw * tw))
+        c.put(x, y, scale((255, 210, 120) if i % 3 else (255, 130, 200), 0.15 + 0.6 * tw * tw))
     for i, col in enumerate(((255, 80, 120), (90, 160, 255), (255, 210, 90))):  # spotlights
         sx = (8, 56, 32)[i]
         aim = 32 + (18 * sin(TAU * p * (1 + i % 2) + i * 2.1) if i < 2 else 0)
@@ -777,7 +752,7 @@ def diva(c, t):
     c.put(hx + 6, hy - 9, (255, 240, 200))
     # shoulders, neck, face
     rect(c, X - 5, 24, X + 5, 25, SKIN)
-    rect(c, hx - 1, 21, hx + 1, 24, dim(SKIN, 0.9))
+    rect(c, hx - 1, 21, hx + 1, 24, scale(SKIN, 0.9))
     ellipse(c, hx, hy, 5, 5.5, SKIN)
     for k, w in enumerate((5, 4, 2)):
         rect(c, hx - 5, hy - 5 + k, hx - 5 + w, hy - 5 + k, hair)
@@ -810,7 +785,7 @@ def diva(c, t):
             c.put(int(fx + cos(k * 2.1 + tt * 5) * 3), int(fy - 2 + sin(k * 2.1 + tt * 5) * 3), (255, 240, 170))
     for i in range(5):
         f = (p * 3 + i / 5) % 1
-        col = dim(((255, 220, 90), (255, 140, 200), (140, 220, 255))[i % 3], sin(math.pi * f) ** 0.5)
+        col = scale(((255, 220, 90), (255, 140, 200), (140, 220, 255))[i % 3], sin(math.pi * f) ** 0.5)
         side = -1 if i % 2 else 1
         c.glyph(NOTE, int(32 + side * (12 + f * 14) + sin(f * 6 + i) * 2), int(26 - f * 24), col)
     # the crowd
@@ -830,10 +805,10 @@ def pudding(c, t):
     L = 10.0
     tt = t % L
     p = tt / L
-    bg(c, (30, 12, 20), (16, 8, 14))
+    vgradient(c, (30, 12, 20), (16, 8, 14))
     for i in range(12):
         tw = 0.5 + 0.5 * sin(TAU * (p * 2 + i * 0.37))
-        c.put(int(rand("pd", i, 1) * 64), int(rand("pd", i, 2) * 30), dim((255, 200, 120), 0.15 + 0.3 * tw))
+        c.put(int(rand("pd", i, 1) * 64), int(rand("pd", i, 2) * 30), scale((255, 200, 120), 0.15 + 0.3 * tw))
     rect(c, 0, 54, 63, 63, (120, 26, 36))
     hline(c, 0, 63, 54, (255, 210, 90))
     lit = seg(tt, 2.2, 2.8) * (1 - seg(tt, 7.0, 8.4))
@@ -912,7 +887,7 @@ def pudding(c, t):
     if 7.4 < tt < 9.4:  # phew
         for i in range(5):
             f = seg(tt, 7.4, 9.4)
-            c.put(int(cx - 8 + i * 4 + sin(f * 6 + i) * 2), int(22 - f * 16 - i % 2 * 2), dim((160, 160, 180), 1 - f))
+            c.put(int(cx - 8 + i * 4 + sin(f * 6 + i) * 2), int(22 - f * 16 - i % 2 * 2), scale((160, 160, 180), 1 - f))
     if 8.2 < tt < 9.6:
         tiny(c, "PHEW", 5, 30 - int((tt - 8.2) * 3), (255, 225, 140))
 

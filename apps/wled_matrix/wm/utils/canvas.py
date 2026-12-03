@@ -5,6 +5,8 @@ A frame is a list of (r, g, b) tuples, row by row. `Canvas` has the number fonts
 out their own text rather than icon + number rows.
 """
 
+import math
+
 from .glyphs import BIG, ICONS, SMALL
 from .text import TEXT, TINY, draw_text, text_width
 
@@ -77,6 +79,26 @@ def draw_mdi(canvas, coverage, x0, y0, colour):
 def scale(colour, k):
     """`colour` at brightness `k` (0..1)."""
     return tuple(max(0, min(255, int(v * k))) for v in colour)
+
+
+class BlendCanvas(Canvas):
+    """A canvas that takes float coordinates and blends, with straight lines and 3x5 text."""
+
+    def put(self, x, y, colour, a=1.0):
+        """Put a pixel at float coordinates, blending with what's there by `a` (0..1)."""
+        x, y = int(math.floor(x)), int(math.floor(y))
+        if 0 <= x < self.w and 0 <= y < self.h and a > 0:
+            if a < 1:
+                old = self.px[y * self.w + x]
+                colour = tuple(int(old[i] * (1 - a) + colour[i] * a) for i in range(3))
+            self.px[y * self.w + x] = tuple(int(v) for v in colour)
+
+    def hline(self, x0, x1, y, c):
+        for x in range(x0, x1 + 1):
+            self.put(x, y, c)
+
+    def text(self, s, x, y, colour, font=TINY):
+        return draw_text(self, s, x, y, colour, font)
 
 
 class TextCanvas(Canvas):

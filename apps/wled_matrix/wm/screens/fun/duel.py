@@ -19,7 +19,8 @@ cfg keys: `seed` (default 0): a different run of bouts.
 import math
 
 from ...utils.canvas import Canvas, scale
-from ...utils.noise import rand
+from ...utils.draw import ease, mix
+from ...utils.noise import noise, rand
 from ..base import Screen
 
 BOUT_SECS = 20.0
@@ -51,23 +52,8 @@ DIGITS = {
 }
 
 
-def mix(a, b, f):
-    return tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
-
-
 def add(a, b, k):
     return tuple(min(255, int(a[i] + b[i] * k)) for i in range(3))
-
-
-def noise(a, b, c=0):
-    n = (a * 374761393 + b * 668265263 + c * 2246822519) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return (n ^ (n >> 16)) & 0xFF
-
-
-def smooth(x):
-    x = max(0.0, min(1.0, x))
-    return x * x * (3 - 2 * x)
 
 
 def bout_plan(seed, bout):
@@ -116,7 +102,7 @@ def pose(side, tau, winner, moves):
     }
     end = READY + len(moves) * MOVE
     if tau < READY:  # pumping the stick overhead for the crowd
-        k = smooth(tau / 0.4) * smooth((READY - tau) / 0.4)
+        k = ease(tau / 0.4) * ease((READY - tau) / 0.4)
         p["up"] = k * (5 + 1.2 * math.sin(tau * 9 + side * 2))
         p["angle"] = 1.05 * (1 - k)
         p["hop"] = k * max(0.0, math.sin(tau * 9 + side * 2))
@@ -126,8 +112,8 @@ def pose(side, tau, winner, moves):
         u = (tau - READY - i * MOVE) / MOVE
         attacker, lands, swing = moves[i]
         if side == attacker:
-            back, thrust = smooth(u / 0.25) * (1 - smooth((u - 0.25) / 0.12)), smooth((u - 0.25) / 0.14) * (
-                1 - smooth((u - 0.5) / 0.4)
+            back, thrust = ease(u / 0.25) * (1 - ease((u - 0.25) / 0.12)), ease((u - 0.25) / 0.14) * (
+                1 - ease((u - 0.5) / 0.4)
             )
             if swing:
                 p["angle"] = 1.05 + 0.7 * back - 1.5 * thrust
@@ -137,7 +123,7 @@ def pose(side, tau, winner, moves):
                 p["fwd"], p["up"] = -2 * back + 4.5 * thrust, 0.5 * thrust
             p["lean"] = 0.1 * back - 0.22 * thrust
         else:
-            k = smooth((u - 0.15) / 0.2) * (1 - smooth((u - 0.6) / 0.3))
+            k = ease((u - 0.15) / 0.2) * (1 - ease((u - 0.6) / 0.3))
             if lands:
                 v = max(0.0, u - 0.4)
                 p["lean"] = (0.5 * math.exp(-3.0 * v) * math.sin(v * 16) + 0.22 * math.exp(-4 * v)) if u > 0.4 else 0.0
@@ -146,11 +132,11 @@ def pose(side, tau, winner, moves):
             else:  # a block: the stick upright, out in front
                 p["angle"] = 1.05 + 0.5 * k
                 p["fwd"], p["up"] = 2.0 * k, 1.0 * k
-                p["lean"] = 0.08 * smooth((u - 0.38) / 0.1) * (1 - smooth((u - 0.5) / 0.4))
+                p["lean"] = 0.08 * ease((u - 0.38) / 0.1) * (1 - ease((u - 0.5) / 0.4))
         return p
     v = tau - end
     if side == winner:  # a moment to look, then bouncing with the stick overhead
-        k = smooth((v - 0.5) / 0.4)
+        k = ease((v - 0.5) / 0.4)
         p["up"], p["angle"] = 5.5 * k, 1.05 * (1 - k)
         p["hop"] = k * 2.5 * abs(math.sin(v * 6.5))
         return p
@@ -161,8 +147,8 @@ def pose(side, tau, winner, moves):
     w = v - 0.9  # and off, backwards, onto the mat
     drop = MAT_Y - PODIUM_Y
     fall = min(1.0, w / 0.6)
-    p["lean"] = 0.75 + (math.pi / 2 - 0.75) * smooth(fall * 1.1)
-    p["dx"] = 1.0 * smooth(fall * 1.2)
+    p["lean"] = 0.75 + (math.pi / 2 - 0.75) * ease(fall * 1.1)
+    p["dx"] = 1.0 * ease(fall * 1.2)
     p["dy"] = drop * fall * fall
     p["angle"], p["up"] = 1.9, 2.0
     if w > 0.6:  # a little bounce, then flat out
@@ -242,7 +228,7 @@ def render_duel(cfg, width=64, height=64, t=0.0, night=False):
     decided = tau >= end + 1.5  # the loser has hit the mat
     if decided:
         won[winner] += 1
-    cheer = smooth((tau - end - 1.2) / 0.4) if tau > end else (1 - smooth(tau / READY)) * 0.6
+    cheer = ease((tau - end - 1.2) / 0.4) if tau > end else (1 - ease(tau / READY)) * 0.6
     px = c.px
 
     # The stands: tiers of dark seats and a crowd of dots; cameras flash, more when someone's off.
