@@ -16,6 +16,7 @@ cfg keys: `seed` (default 0): a different run of games.
 from bisect import bisect_right
 
 from ...utils.canvas import Canvas, scale
+from ...utils.draw import mix
 from ...utils.noise import rand
 from ..base import Screen
 
@@ -71,10 +72,6 @@ FONT = {
     "R": ["110", "101", "110", "101", "101"],
     "W": ["101", "101", "101", "111", "101"],
 }
-
-
-def mix(a, b, f):
-    return tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
 
 
 def turns(cells):

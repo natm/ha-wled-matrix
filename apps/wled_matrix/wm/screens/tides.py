@@ -19,8 +19,8 @@ Pure Python, no dependencies.
 import datetime
 import math
 
-from ..utils.canvas import GREY, Canvas, scale
-from ..utils.text import DAY_NAMES, TEXT, TINY, draw_text, text_width
+from ..utils.canvas import GREY, BlendCanvas, scale
+from ..utils.text import DAY_NAMES, TEXT, text_width
 from .base import Screen
 
 try:
@@ -107,22 +107,7 @@ def countdown(delta):
     return f"IN {mins // 60}H{mins % 60:02d}"
 
 
-class TideCanvas(Canvas):
-    def put(self, x, y, colour, a=1.0):
-        x, y = int(math.floor(x)), int(math.floor(y))
-        if 0 <= x < self.w and 0 <= y < self.h and a > 0:
-            if a < 1:
-                old = self.px[y * self.w + x]
-                colour = tuple(int(old[i] * (1 - a) + colour[i] * a) for i in range(3))
-            self.px[y * self.w + x] = tuple(int(v) for v in colour)
-
-    def hline(self, x0, x1, y, c):
-        for x in range(x0, x1 + 1):
-            self.put(x, y, c)
-
-    def text(self, s, x, y, colour, font=TINY):
-        return draw_text(self, s, x, y, colour, font)
-
+class TideCanvas(BlendCanvas):
     def triangle(self, x, y, up, colour):
         rows = ["00100", "01110", "11111"] if up else ["11111", "01110", "00100"]
         for r, row in enumerate(rows):

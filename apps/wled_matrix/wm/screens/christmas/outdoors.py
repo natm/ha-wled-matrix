@@ -2,6 +2,8 @@
 
 import math
 
+from ...utils.canvas import scale
+from ...utils.draw import TAU, add, disc, ease, ellipse, glow, hline, line, mix, rect, ring, seg, tri, vgradient
 from ...utils.noise import rand
 from .common import NOTE
 from .gfx import (
@@ -9,26 +11,12 @@ from .gfx import (
     SKIN,
     SNOW,
     SNOW_D,
-    TAU,
-    add,
-    bg,
     bigperson,
     cos,
-    dim,
-    disc,
-    ease,
     edge_fade,
-    ellipse,
-    glow,
-    hline,
-    line,
-    mix,
     person,
     pine,
     pine_rot,
-    rect,
-    ring,
-    seg,
     sin,
     sky,
     snow,
@@ -36,7 +24,6 @@ from .gfx import (
     sprite,
     stars,
     tiny,
-    tri,
 )
 
 SANTA = [
@@ -137,7 +124,7 @@ def sleigh_moon(c, t):
         sprite(c, SLEIGH_SIL, x, y + 1 + sin(TAU * tt * 1.5 + 1) * 1.0, sil)
         for i in range(10):
             if rand("sp", i, int(tt * 10)) < 0.6:
-                c.put(int(x - 2 - i * 2.4), int(y + 10 + sin(i * 1.7) * 2), dim((255, 235, 150), 1 - i / 12))
+                c.put(int(x - 2 - i * 2.4), int(y + 10 + sin(i * 1.7) * 2), scale((255, 235, 150), 1 - i / 12))
     rect(c, 0, 56, 63, 63, (3, 5, 26))
     w = len(MSG) * 4 + 64
     for ch_i, ch in enumerate(MSG):
@@ -213,9 +200,9 @@ def chimney(c, t):
         glow(c, 45, 18, 9, (255, 190, 60), 0.9 * k)
         for i in range(8):
             f = ((tt - 5.6) * 0.8 + i / 8) % 1
-            c.put(int(45 + sin(i * 2.4 + f * 4) * (2 + f * 6)), int(18 - f * 16), dim((255, 225, 120), (1 - f) * k))
+            c.put(int(45 + sin(i * 2.4 + f * 4) * (2 + f * 6)), int(18 - f * 16), scale((255, 225, 120), (1 - f) * k))
         if 6.3 < tt < 8.3:
-            tiny(c, "HO HO", 12, int(22 - (tt - 6.3) * 4), dim((255, 220, 120), sin(math.pi * seg(tt, 6.3, 8.3))))
+            tiny(c, "HO HO", 12, int(22 - (tt - 6.3) * 4), scale((255, 220, 120), sin(math.pi * seg(tt, 6.3, 8.3))))
     snow(c, p, 26, "ch")
 
 
@@ -255,7 +242,7 @@ def tree_felling(c, t):
                     c.put(
                         int(bx + 4 + i * 2.2 + sin(i) * 2),
                         int(51 - q * (6 + (i * 5) % 7) + q * q * 6),
-                        dim((220, 230, 250), 1 - q),
+                        scale((220, 230, 250), 1 - q),
                     )
     mx = 18
     if tt < 5:
@@ -328,7 +315,7 @@ def carols(c, t):
         f = (p * 2 + i / 5) % 1
         x = 16 + (i * 11) % 34 + sin(f * 6 + i) * 2.5
         y = 28 - f * 26
-        col = dim(((255, 220, 90), (255, 140, 160), (140, 220, 255))[i % 3], sin(math.pi * f) ** 0.5)
+        col = scale(((255, 220, 90), (255, 140, 160), (140, 220, 255))[i % 3], sin(math.pi * f) ** 0.5)
         c.glyph(NOTE, int(x), int(y), col)
     snow(c, p, 30, "ca")
 
@@ -398,7 +385,7 @@ def reindeer_run(c, t):
     leg(bx + 9, by + 3, math.pi * 0.85, body)
     for i in range(6):
         f = (p * 12 + i / 6) % 1
-        c.put(int(bx - 8 - f * 16 - i), int(50 - sin(f * math.pi) * (3 + i % 3)), dim((220, 230, 250), 1 - f))
+        c.put(int(bx - 8 - f * 16 - i), int(50 - sin(f * math.pi) * (3 + i % 3)), scale((220, 230, 250), 1 - f))
     snow(c, p, 26, "rr", wind=-1)
 
 
@@ -514,8 +501,8 @@ def nativity(c, t):
         f = (p + i * 0.11) % 1
         x = int(-12 + f * 90)
         y = int(31 + 3 * sin((x + 5) * 0.09 + 1) + 1.5 * sin((x + 5) * 0.2)) - 8 + (int(tt * 3 + i) % 2)
-        sprite(c, CAMEL, x, y, {"c": (70, 54, 60), "q": dim(col, 0.6), "Y": (230, 190, 70)})
-    bg(c, (58, 44, 30), (36, 26, 20), 44, 63)
+        sprite(c, CAMEL, x, y, {"c": (70, 54, 60), "q": scale(col, 0.6), "Y": (230, 190, 70)})
+    vgradient(c, (58, 44, 30), (36, 26, 20), 44, 63)
     # the star
     pulse = 0.5 + 0.5 * sin(TAU * p * 6)
     sx, sy = 32, 8
@@ -526,12 +513,12 @@ def nativity(c, t):
     glow(c, sx, sy, 8, (255, 220, 120), 0.5 + 0.3 * pulse)
     n = 4 + int(pulse * 3.5)
     for i in range(1, n):
-        col = dim((255, 240, 180), 1 - i / (n + 1))
+        col = scale((255, 240, 180), 1 - i / (n + 1))
         for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
             c.put(sx + dx * i, sy + dy * i, col)
         if i < n // 2 + 1:
             for dx, dy in ((1, 1), (-1, -1), (1, -1), (-1, 1)):
-                c.put(sx + dx * i, sy + dy * i, dim(col, 0.7))
+                c.put(sx + dx * i, sy + dy * i, scale(col, 0.7))
     c.put(sx, sy, (255, 255, 240))
     # the stable
     rect(c, 15, 34, 49, 55, (44, 26, 14))
@@ -562,7 +549,7 @@ def nativity(c, t):
     rect(c, 28, 48, 36, 50, (220, 180, 70))
     rect(c, 30, 46, 35, 48, (235, 235, 240))
     rect(c, 29, 46, 30, 47, SKIN)
-    ring(c, 29.5, 45.5, 3, dim((255, 225, 110), 0.6 + 0.4 * pulse))
+    ring(c, 29.5, 45.5, 3, scale((255, 225, 110), 0.6 + 0.4 * pulse))
     # a sheep and a donkey
     nod = 1 if (tt % 3) < 0.6 else 0
     ellipse(c, 7, 52, 4, 3, (175, 175, 185))
@@ -621,7 +608,7 @@ def market(c, t):
     hline(c, 17, 23, 35, (150, 30, 50))
     for i in range(5):
         f = (p * 4 + i / 5) % 1
-        c.put(int(20 + sin(f * 7 + i * 2) * 2), int(34 - f * 9), dim((170, 170, 190), 1 - f))
+        c.put(int(20 + sin(f * 7 + i * 2) * 2), int(34 - f * 9), scale((170, 170, 190), 1 - f))
     for x in (4, 7):
         rect(c, x, 38, x + 1, 39, (220, 60, 60))
     # gingerbread hearts and candy canes hanging
@@ -642,7 +629,7 @@ def market(c, t):
         c.put(x, y - 1, (50, 50, 60))
         on = (i + int(tt * 3)) % 3 != 0
         col = PAL["RYGCP"[i % 5]]
-        c.put(x, y, col if on else dim(col, 0.25))
+        c.put(x, y, col if on else scale(col, 0.25))
         if on:
             add(c, x, y + 1, col, 0.35)
     # shoppers strolling past
@@ -686,7 +673,7 @@ def skating(c, t):
         rect(c, x, y - 3, x, y, (70, 50, 40))
         col = PAL["RYGC"[i % 4]]
         on = (i + int(tt * 2)) % 2
-        c.put(x, y - 4, col if on else dim(col, 0.3))
+        c.put(x, y - 4, col if on else scale(col, 0.3))
     skaters = []
     # one goes round and round
     a = TAU * p * 2
@@ -812,7 +799,9 @@ def post(c, t):
                 qq = q - 0.012 * (i + 1)
                 if qq > 0 and rand("pt", i, int(tt * 8)) < 0.7:
                     c.put(
-                        int(9 + 36 * qq), int(30 - 4 * qq - 22 * sin(math.pi * qq)) + 3, dim((255, 220, 110), 1 - i / 9)
+                        int(9 + 36 * qq),
+                        int(30 - 4 * qq - 22 * sin(math.pi * qq)) + 3,
+                        scale((255, 220, 110), 1 - i / 9),
                     )
             sprite(c, env, ex - 3, ey - 2, dict(PAL, W=(225, 225, 230)))
     else:
@@ -871,10 +860,10 @@ def snow_globe(c, t):
     L = 10.0
     tt = t % L
     p = tt / L
-    bg(c, (26, 10, 22), (14, 6, 16))
+    vgradient(c, (26, 10, 22), (14, 6, 16))
     for i in range(10):
         tw = 0.5 + 0.5 * sin(TAU * (p * 2 + i * 0.37))
-        c.put(int(rand("gb", i, 1) * 64), int(rand("gb", i, 2) * 64), dim((255, 200, 120), 0.2 + 0.3 * tw))
+        c.put(int(rand("gb", i, 1) * 64), int(rand("gb", i, 2) * 64), scale((255, 200, 120), 0.2 + 0.3 * tw))
     shake = sin(TAU * tt * 2.5) * 3 * (1 - seg(tt, 0.8, 1.4)) if tt < 1.4 else 0
     ox = int(round(shake))
     cx, cy, r = 32 + ox, 27, 24
@@ -898,7 +887,7 @@ def snow_globe(c, t):
     rect(c, cx + 5, gy - 16, cx + 6, gy - 11, (90, 50, 40))
     for i in range(3):
         f = (p * 5 + i / 3) % 1
-        c.put(int(cx + 5 + sin(f * 6 + i) * 1.5 + f * 2), int(gy - 17 - f * 7), dim((150, 160, 190), 1 - f))
+        c.put(int(cx + 5 + sin(f * 6 + i) * 1.5 + f * 2), int(gy - 17 - f * 7), scale((150, 160, 190), 1 - f))
     wq = (p * 2) % 1
     wx = cx - 9 + int(16 * (wq * 2 if wq < 0.5 else 2 - wq * 2))
     wb = int(tt * 5) % 2
@@ -927,7 +916,7 @@ def snow_globe(c, t):
         x = cx + (a * 2 - 1) * 22 + sin(tt * (1 + e * 2) + i) * 5 * (1 - fall) * up
         y = cy + 15 - hgt
         if hgt > 0.8 and (x - cx) ** 2 + (y - cy) ** 2 < (r - 2) ** 2:
-            c.put(int(x), int(y), dim((230, 235, 250), 0.6 + 0.4 * e))
+            c.put(int(x), int(y), scale((230, 235, 250), 0.6 + 0.4 * e))
     ring(c, cx, cy, r, (120, 150, 200), 160)
     for i in range(12):
         a = -2.6 + i * 0.05
@@ -957,7 +946,7 @@ def gingerbread(c, t):
     tt = (t + 0.9) % L
     p = tt / L
     front = 9 + 46 * seg(tt, 0.6, 5.2)
-    bg(c, (30, 10, 40), (50, 20, 50))
+    vgradient(c, (30, 10, 40), (50, 20, 50))
     stars(c, p, 16, "gb", 20, (255, 200, 230))
     rect(c, 0, 55, 63, 63, (120, 110, 150))
     for x in range(64):
@@ -1002,7 +991,7 @@ def gingerbread(c, t):
     for i in range(3):  # heart-shaped smoke
         f = (p * 2 + i / 3) % 1
         hx, hy = int(41 + sin(f * 6 + i) * 3), int(7 - f * 12)
-        col = dim((255, 120, 170), 1 - f)
+        col = scale((255, 120, 170), 1 - f)
         for dx, dy in ((-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (0, 2)):
             c.put(hx + dx, hy + dy, col)
     if 0.3 < tt < 5.6:  # the piping bag
@@ -1037,7 +1026,7 @@ def gingerbread(c, t):
     for i in range(6):
         f = (p * 4 + i / 6) % 1
         col = PAL["RYGCPV"[i]]
-        c.put(int(6 + i * 10 + sin(f * 5 + i) * 2), int(f * 30 - 2), dim(col, 0.9 - 0.5 * f))
+        c.put(int(6 + i * 10 + sin(f * 5 + i) * 2), int(f * 30 - 2), scale(col, 0.9 - 0.5 * f))
     edge_fade(c, tt, L, 0.45)
 
 
@@ -1207,7 +1196,7 @@ def snowball_fight(c, t):
                 c.put(
                     int(x1 + cos(a) * (1 + f * 6)),
                     int(y1 + sin(a) * (1 + f * 5) + f * f * 4),
-                    dim((235, 240, 255), 1 - f * 0.6),
+                    scale((235, 240, 255), 1 - f * 0.6),
                 )
     # a dog bounding about between the forts
     dq = (p * 2) % 1
@@ -1231,7 +1220,7 @@ def robin(c, t):
     L = 8.0
     tt = t % L
     p = tt / L
-    bg(c, (6, 22, 36), (10, 34, 44))
+    vgradient(c, (6, 22, 36), (10, 34, 44))
     disc(c, 50, 12, 7, (200, 195, 150))
     disc(c, 47, 10, 6, (7, 23, 37))
     stars(c, p, 12, "rb", 30)
@@ -1316,7 +1305,7 @@ def robin(c, t):
     if sing:
         for i in range(4):
             f = ((tt - 2.5) * 0.5 + i / 4) % 1
-            col = dim(((255, 220, 90), (255, 140, 160), (140, 220, 255), (160, 255, 160))[i], sin(math.pi * f) ** 0.5)
+            col = scale(((255, 220, 90), (255, 140, 160), (140, 220, 255), (160, 255, 160))[i], sin(math.pi * f) ** 0.5)
             c.glyph(NOTE, int(bx + 3 + f * 14 + sin(f * 7 + i) * 2), int(hy - 4 - f * 22), col)
     snow(c, p, 26, "rb")
 
@@ -1390,7 +1379,7 @@ def santa_stuck(c, t):
                     31 + cos(a) * (10 + q * 9),
                     top - 2 - abs(sin(a)) * q * 10 - q * 4,
                     1.5 * (1 - q) + 0.5,
-                    dim((95, 90, 100), 1 - q),
+                    scale((95, 90, 100), 1 - q),
                 )
     if wr:
         tiny(c, "HELP!", 3, 22 - int((tt - 3) * 3), (255, 225, 120))

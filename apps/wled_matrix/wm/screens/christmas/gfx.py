@@ -1,12 +1,12 @@
-"""Drawing helpers for the Christmas scenes: 64x64, pure functions of time."""
+"""Christmas palette, scenery and people (64x64, pure functions of time). Shapes: utils/draw.py."""
 
 import math
 
+from ...utils import draw
+from ...utils.canvas import scale
+from ...utils.draw import TAU, ellipse, fade, line, mix, rect, vgradient
 from ...utils.noise import rand
 from ...utils.text import TINY, draw_text
-
-TAU = math.tau
-
 
 sin, cos = math.sin, math.cos
 
@@ -29,134 +29,14 @@ PAL = {
 }  # fmt: skip
 
 
-def clamp(v, lo=0.0, hi=1.0):
-    return lo if v < lo else hi if v > hi else v
-
-
-def seg(x, a, b):
-    """0 before a, 1 after b, linear between."""
-    return clamp((x - a) / (b - a))
-
-
-def ease(x):
-    x = clamp(x)
-    return x * x * (3 - 2 * x)
-
-
-def mix(a, b, k):
-    k = clamp(k)
-    return (int(a[0] + (b[0] - a[0]) * k), int(a[1] + (b[1] - a[1]) * k), int(a[2] + (b[2] - a[2]) * k))
-
-
-def dim(col, k):
-    return (min(255, int(col[0] * k)), min(255, int(col[1] * k)), min(255, int(col[2] * k)))
-
-
-def bg(c, top, bot, y0=0, y1=63):
-    """Vertical gradient over full rows y0..y1."""
-    n = max(1, y1 - y0)
-    for y in range(max(0, y0), min(63, y1) + 1):
-        c.px[y * 64 : y * 64 + 64] = [mix(top, bot, (y - y0) / n)] * 64
-
-
-def rect(c, x0, y0, x1, y1, col):
-    x0, x1 = max(0, int(x0)), min(63, int(x1))
-    if x1 < x0:
-        return
-    n = x1 - x0 + 1
-    for y in range(max(0, int(y0)), min(63, int(y1)) + 1):
-        c.px[y * 64 + x0 : y * 64 + x0 + n] = [col] * n
-
-
-def hline(c, x0, x1, y, col):
-    rect(c, x0, y, x1, y, col)
-
-
-def line(c, x0, y0, x1, y1, col):
-    x0, y0, x1, y1 = int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))
-    dx, dy = abs(x1 - x0), -abs(y1 - y0)
-    sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
-    err = dx + dy
-    for _ in range(200):
-        c.put(x0, y0, col)
-        if x0 == x1 and y0 == y1:
-            break
-        e2 = 2 * err
-        if e2 >= dy:
-            err += dy
-            x0 += sx
-        if e2 <= dx:
-            err += dx
-            y0 += sy
-
-
-def ellipse(c, cx, cy, rx, ry, col):
-    cy = int(round(cy))
-    ry = max(0.5, ry)
-    for dy in range(-int(ry), int(ry) + 1):
-        w = rx * math.sqrt(max(0.0, 1 - (dy / (ry + 0.4)) ** 2))
-        rect(c, int(round(cx - w)), cy + dy, int(round(cx + w)), cy + dy, col)
-
-
-def disc(c, cx, cy, r, col):
-    ellipse(c, cx, cy, r, r, col)
-
-
-def ring(c, cx, cy, r, col, n=0):
-    n = n or int(r * 7) + 6
-    for i in range(n):
-        a = TAU * i / n
-        c.put(int(round(cx + r * cos(a))), int(round(cy + r * sin(a))), col)
-
-
-def tri(c, cx, top, h, hw, col):
-    """Filled triangle, apex at (cx, top), `h` rows tall, half-width `hw` at the base."""
-    for i in range(int(h)):
-        w = int(hw * (i + 1) / h)
-        rect(c, cx - w, top + i, cx + w, top + i, col)
-
-
-def add(c, x, y, col, k=1.0):
-    if 0 <= x < 64 and 0 <= y < 64 and k > 0:
-        o = c.px[y * 64 + x]
-        c.px[y * 64 + x] = (
-            min(255, o[0] + int(col[0] * k)),
-            min(255, o[1] + int(col[1] * k)),
-            min(255, o[2] + int(col[2] * k)),
-        )
-
-
-def glow(c, cx, cy, r, col, k=1.0):
-    """Soft additive light."""
-    cx, cy = int(round(cx)), int(round(cy))
-    ri = int(r)
-    for dy in range(-ri, ri + 1):
-        for dx in range(-ri, ri + 1):
-            d = math.hypot(dx, dy) / r
-            if d < 1:
-                add(c, cx + dx, cy + dy, col, k * (1 - d) ** 2)
-
-
-def fade(c, k):
-    if k >= 1:
-        return
-    k = max(0.0, k)
-    c.px[:] = [(int(p[0] * k), int(p[1] * k), int(p[2] * k)) for p in c.px]
-
-
 def edge_fade(c, tt, loop, d=0.5):
     """Fade to black around the loop point, for stories that end somewhere other than where they began."""
     fade(c, min(1.0, tt / d, (loop - tt) / d))
 
 
 def sprite(c, rows, x, y, pal=PAL, flip=False):
-    put = c.put
-    x, y = int(round(x)), int(round(y))
-    for gy, row in enumerate(rows):
-        n = len(row) - 1
-        for gx, ch in enumerate(row):
-            if ch != ".":
-                put(x + (n - gx if flip else gx), y + gy, pal[ch])
+    """`draw.sprite` in the Christmas palette."""
+    draw.sprite(c, rows, x, y, pal, flip)
 
 
 def tiny(c, s, x, y, col, align="left"):
@@ -179,7 +59,7 @@ def _table(seed, n, cols):
 def stars(c, p, n, seed="s", ymax=40, col=(220, 220, 255)):
     for a, b, d, e in _table(seed, n, 4):
         tw = 0.5 + 0.5 * sin(TAU * (p * (1 + int(d * 3)) + e))
-        c.put(int(a * 64), int(b * ymax), dim(col, 0.25 + 0.75 * tw))
+        c.put(int(a * 64), int(b * ymax), scale(col, 0.25 + 0.75 * tw))
 
 
 def snow(c, p, n=40, seed="f", col=(210, 220, 240), falls=1, ymax=64, wind=0):
@@ -190,11 +70,11 @@ def snow(c, p, n=40, seed="f", col=(210, 220, 240), falls=1, ymax=64, wind=0):
         y = int(f * (ymax + 4)) - 2
         x = int(a * 64 + sin(TAU * (p * (1 + i % 3) + d)) * 2 + wind * f * 64) % 64
         if y < ymax:
-            c.put(x, y, dim(col, 0.45 + 0.55 * e))
+            c.put(x, y, scale(col, 0.45 + 0.55 * e))
 
 
 def sky(c, top=(2, 3, 16), bot=(10, 18, 48), y1=63):
-    bg(c, top, bot, 0, y1)
+    vgradient(c, top, bot, 0, y1)
 
 
 def snowground(c, y0, amp=2.0, freq=0.1, ph=0.0, col=SNOW, dark=SNOW_D, deep=(35, 45, 95)):
@@ -266,7 +146,7 @@ def person(c, x, y, coat, hat=None, skin=SKIN, legs=(45, 45, 70), step=None, arm
     by = y - ll
     rect(c, x - 1, by - bl + 1, x + 1, by, coat)
     top = by - bl + 1
-    arm = dim(coat, 0.75)
+    arm = scale(coat, 0.75)
     if arms == 0:
         for k in range(bl - 1):
             c.put(x - 2, top + k, arm)
@@ -312,7 +192,7 @@ def bigperson(c, x, y, coat, hat=None, hatstyle="beanie", scarf=None, mouth=Fals
     rect(c, x - 3, y - 4, x - 1, y - 2, legs)
     rect(c, x + 1, y - 4, x + 3, y - 2, legs)
     top = y - 4 - tall
-    dark = dim(coat, 0.7)
+    dark = scale(coat, 0.7)
     for i in range(tall):
         w = 3 + (1 if i > 1 else 0) + (1 if i > tall - 3 else 0)
         rect(c, x - w, top + i, x + w, top + i, coat)
@@ -361,7 +241,7 @@ def bigperson(c, x, y, coat, hat=None, hatstyle="beanie", scarf=None, mouth=Fals
             rect(c, x + 3, cy - 6, x + 5, cy - 5, hat)
             rect(c, x + 5, cy - 5, x + 6, cy - 4, (235, 235, 235))
         else:
-            rect(c, x - 4, cy - 3, x + 4, cy - 2, dim(hat, 0.7))
+            rect(c, x - 4, cy - 3, x + 4, cy - 2, scale(hat, 0.7))
             rect(c, x - 3, cy - 5, x + 3, cy - 4, hat)
             rect(c, x - 2, cy - 6, x + 2, cy - 6, hat)
             rect(c, x - 1, cy - 8, x + 1, cy - 7, (235, 235, 235))

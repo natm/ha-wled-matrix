@@ -20,7 +20,8 @@ import math
 from bisect import bisect_right
 
 from ...utils.canvas import Canvas, scale
-from ...utils.noise import rand
+from ...utils.draw import sprite
+from ...utils.noise import noise, rand
 from ..base import Screen
 
 TILE, COLS, ROWS = 8, 8, 7
@@ -165,16 +166,6 @@ DIGITS = {
     "8": ["111", "101", "111", "101", "111"],
     "9": ["111", "101", "111", "001", "111"],
 }
-
-
-def mix(a, b, f):
-    return tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
-
-
-def noise(a, b, c=0):
-    n = (a * 374761393 + b * 668265263 + c * 2246822519) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return (n ^ (n >> 16)) & 0xFF
 
 
 def inside(tile):
@@ -379,15 +370,8 @@ def quest_for(seed, number):
 
 # --- Drawing -----------------------------------------------------------------------------------------------------
 def draw_sprite(c, rows, palette, x0, y0, flip=False, tint=None):
-    w = len(rows[0])
-    for gy, row in enumerate(rows):
-        y = y0 + gy
-        if y < TOP:
-            continue
-        for gx, ch in enumerate(row):
-            col = palette.get(ch)
-            if col is not None:
-                c.put(x0 + (w - 1 - gx if flip else gx), y, tint or col)
+    skip = max(0, TOP - y0)  # rows that would run into the HUD
+    sprite(c, rows[skip:], x0, y0 + skip, dict.fromkeys(palette, tint) if tint else palette, flip)
 
 
 def draw_room(c, room, now, ox, oy, t, width, height):
@@ -479,6 +463,11 @@ def draw_room(c, room, now, ox, oy, t, width, height):
                     c.put(cx + 3 + dx, cy + 2 + dy, (255, 255, 255) if d % 2 else pal[frames[0][2][3]])
 
 
+def hud_icon(c, name, x, y):
+    rows, pal = PICKUPS[name]
+    sprite(c, rows, x, y, {k: v for k, v in pal.items() if k != "x"})  # no outline on the HUD
+
+
 def draw_hud(c, coins, energy, key, flash, width, tick):
     for y in range(TOP):
         for x in range(width):
@@ -492,8 +481,8 @@ def draw_hud(c, coins, energy, key, flash, width, tick):
         if on:
             c.put(x + 1, 2, (255, 255, 255))
     if key:
-        draw_sprite_hud(c, PICKUPS["key"], 27, 1)
-    draw_sprite_hud(c, PICKUPS["coin"], width - 19, 1)
+        hud_icon(c, "key", 27, 1)
+    hud_icon(c, "coin", width - 19, 1)
     text = "%03d" % (coins % 1000)
     x = width - 12
     for ch in text:
@@ -502,14 +491,6 @@ def draw_hud(c, coins, energy, key, flash, width, tick):
                 if bit == "1":
                     c.put(x + gx, 1 + gy, (255, 255, 255))
         x += 4
-
-
-def draw_sprite_hud(c, sprite, x0, y0):
-    rows, pal = sprite
-    for gy, row in enumerate(rows):
-        for gx, ch in enumerate(row):
-            if ch != "x" and ch in pal:
-                c.put(x0 + gx, y0 + gy, pal[ch])
 
 
 def still_time(seed):

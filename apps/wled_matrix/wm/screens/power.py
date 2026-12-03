@@ -13,6 +13,7 @@ slowly (`night_speed` px/s, drawn once a second), and the battery's pulse stands
 import math
 
 from ..utils.canvas import TextCanvas, scale
+from ..utils.draw import line_points
 from ..utils.text import TINY
 from ..utils.values import to_number
 from .base import Screen
@@ -59,27 +60,11 @@ def kw(watts, idle_w=50):
     return f"{w / 1000:.1f}" if w < 99950 else str(int(round(w / 1000)))
 
 
-def bresenham(x0, y0, x1, y1):
-    pts, dx, dy = [], abs(x1 - x0), -abs(y1 - y0)
-    sx, sy, err = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1), abs(x1 - x0) - abs(y1 - y0)
-    while True:
-        pts.append((x0, y0))
-        if x0 == x1 and y0 == y1:
-            return pts
-        e2 = 2 * err
-        if e2 >= dy:
-            err += dy
-            x0 += sx
-        if e2 <= dx:
-            err += dx
-            y0 += sy
-
-
 def path_points(pts):
     """Every pixel along a polyline, in order, without repeating the joints."""
     out = []
     for (a, b), (c, d) in zip(pts, pts[1:]):
-        seg = bresenham(a, b, c, d)
+        seg = line_points(a, b, c, d)
         out.extend(seg if not out else seg[1:])
     return out
 

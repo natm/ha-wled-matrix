@@ -17,6 +17,7 @@ import math
 from bisect import bisect_right
 
 from ...utils.canvas import Canvas, scale
+from ...utils.draw import mix, sprite
 from ...utils.noise import rand
 from ..base import Screen
 
@@ -162,22 +163,10 @@ DIGITS = {
 }
 
 
-def mix(a, b, f):
-    return tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
-
-
 def tri(x):
     """A triangle wave, 0..1, period 1."""
     x -= math.floor(x)
     return 1 - abs(2 * x - 1)
-
-
-def draw_sprite(c, rows, palette, x0, y0):
-    for gy, row in enumerate(rows):
-        for gx, ch in enumerate(row):
-            col = palette.get(ch)
-            if col is not None:
-                c.put(x0 + gx, y0 + gy, col)
 
 
 # --- The stage ---------------------------------------------------------------------------------------------------
@@ -360,7 +349,7 @@ def draw_backdrop(c, th, cam, t, width, height):
     for i in range(4):  # clouds, drifting slowly
         cx = int((rand("cloud", i, "x") * 110 + i * 27 - cam * 0.06 - t * 1.2) % 110) - 16
         cy = 9 + int(rand("cloud", i, "y") * 14)
-        draw_sprite(c, CLOUD, {"w": th["cloud"], "s": scale(th["cloud"], 0.78)}, cx, cy)
+        sprite(c, CLOUD, cx, cy, {"w": th["cloud"], "s": scale(th["cloud"], 0.78)})
     for sx in range(width):  # far mountains, then nearer hills
         wx = sx + cam * 0.12
         m = 15 * tri(wx / 46.0) + 7 * tri(wx / 19.0 + 0.3)
@@ -444,7 +433,7 @@ def draw_decor(c, st, th, cam, width, seed):
 
 def draw_gem(c, x, y, col, tick):
     pal = {"x": INK, "g": col, "w": (255, 255, 255) if tick % 4 < 2 else col, "h": scale(col, 0.7)}
-    draw_sprite(c, GEM, pal, x - 2, y - 2)
+    sprite(c, GEM, x - 2, y - 2, pal)
 
 
 def draw_number(c, text, x, y, col):
@@ -513,9 +502,7 @@ def render_platformer(cfg, width=64, height=64, t=0.0, night=False):
         if x > hx:
             bob = int(round(math.sin(t * 4 + x * 0.5) * 0.6))
             if kind == "star":
-                draw_sprite(
-                    c, STAR, {"x": INK, "g": col, "w": (255, 255, 255) if tick % 2 else col}, sx - 3, y - 3 + bob
-                )
+                sprite(c, STAR, sx - 3, y - 3 + bob, {"x": INK, "g": col, "w": (255, 255, 255) if tick % 2 else col})
             else:
                 draw_gem(c, sx, y + bob, col, tick + n)
         else:
@@ -532,22 +519,22 @@ def render_platformer(cfg, width=64, height=64, t=0.0, night=False):
     # (and are back at their spot just as the fox lands on them).
     for x, g in st.brambles:
         if -8 < x - cam < width + 8:
-            draw_sprite(c, BRAMBLE, BRAMBLE_COL, x - cam - 3, g - 5)
+            sprite(c, BRAMBLE, x - cam - 3, g - 5, BRAMBLE_COL)
     for x, g in st.buzzers:
         if -8 < x - cam < width + 8:
             dt = (hx - x) / SPEED
             y = g - 17 + 5 * (1 - math.cos(dt * 2.6)) / 2 + (0 if abs(dt) < 0.5 else 3 * (1 - math.cos(dt * 2.6)) / 2)
             bx = x - cam - 3 + int(round(2 * math.sin(dt * 1.7)))
-            draw_sprite(c, BUZZER[tick % 2], BUZZER_COL, bx, int(round(y)))
+            sprite(c, BUZZER[tick % 2], bx, int(round(y)), BUZZER_COL)
     slime = {"m": th["slime"], "n": scale(th["slime"], 0.6), "w": (255, 255, 255), "k": INK}
     for x, g in st.slimes:
         if -12 < x - cam < width + 12:
             dt = (hx - x) / SPEED
             if dt < 0:
                 sx = x - cam - 3 + int(round(5 * math.sin(dt * 2.4)))
-                draw_sprite(c, SLIME[int(t * 3) % 2], slime, sx, g - 5)
+                sprite(c, SLIME[int(t * 3) % 2], sx, g - 5, slime)
             elif dt < 0.3:
-                draw_sprite(c, SLIME_FLAT, slime, x - cam - 4, g - 2)
+                sprite(c, SLIME_FLAT, x - cam - 4, g - 2, slime)
             elif dt < 0.6:  # a puff where it was
                 d = 2 + int((dt - 0.3) * 14)
                 for dx, dy in ((-d, -1), (d, -1), (-d + 1, -d), (d - 1, -d), (0, -d - 1)):
@@ -562,7 +549,7 @@ def render_platformer(cfg, width=64, height=64, t=0.0, night=False):
         rows = FOX_BODY_AIR + FOX_LEGS_DOWN
     else:
         rows = FOX_BODY + FOX_LEGS[int(hx / 3.0) % 4]
-    draw_sprite(c, rows, FOX, HERO_X - 5, feet - 9)
+    sprite(c, rows, HERO_X - 5, feet - 9, FOX)
     i = max(0, bisect_right(st.starts, hx) - 1)  # dust where he took off or landed
     x0, x1, y0, y1, rise = st.pieces[i]
     for wx, gy, on in (

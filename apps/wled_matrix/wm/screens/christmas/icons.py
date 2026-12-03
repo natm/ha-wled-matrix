@@ -2,9 +2,10 @@
 
 import math
 
-from ...utils.canvas import TextCanvas
+from ...utils.canvas import TextCanvas, scale
+from ...utils.draw import TAU, add, disc, ellipse, glow, hline, line, mix, rect, vgradient
 from ...utils.noise import rand
-from .gfx import PAL, SKIN, TAU, add, bg, cos, dim, disc, ellipse, glow, hline, line, mix, rect, sin
+from .gfx import PAL, SKIN, cos, sin
 
 OUT = (26, 12, 22)
 
@@ -57,15 +58,15 @@ def stamp(c, lay, dx=0, dy=0, shear=0.0, pivot=60, outline=OUT):
 
 
 def backdrop(c, p, top, bot, seed, snowy=True):
-    bg(c, top, bot)
+    vgradient(c, top, bot)
     for i in range(22):
         a, b, d = rand(seed, i, 1), rand(seed, i, 2), rand(seed, i, 3)
         if snowy:
             f = (p * (1 + i % 2) + b) % 1
-            c.put(int(a * 64 + sin(TAU * (p + d)) * 2) % 64, int(f * 66) - 1, dim((200, 215, 245), 0.3 + 0.5 * d))
+            c.put(int(a * 64 + sin(TAU * (p + d)) * 2) % 64, int(f * 66) - 1, scale((200, 215, 245), 0.3 + 0.5 * d))
         else:
             tw = 0.5 + 0.5 * sin(TAU * (p * (1 + i % 3) + d))
-            c.put(int(a * 64), int(b * 64), dim((255, 220, 150), 0.1 + 0.5 * tw * tw))
+            c.put(int(a * 64), int(b * 64), scale((255, 220, 150), 0.1 + 0.5 * tw * tw))
 
 
 def eyes(c, cx, y, gap, blink=False, col=OUT):
@@ -182,7 +183,7 @@ def icon_tree(c, t):
         col = PAL[ch]
         on = (i + int(tt * 2)) % 3 != 0
         disc(c, x + k2(y), y, 2.2, OUT)
-        disc(c, x + k2(y), y, 1.5, col if on else dim(col, 0.55))
+        disc(c, x + k2(y), y, 1.5, col if on else scale(col, 0.55))
         if on:
             c.put(x + k2(y) - 1, y - 1, (255, 255, 255))
     eyes(c, 31 + k2(45), 44, 5, is_blink(tt, 3.0, 2.0), OUT)

@@ -13,8 +13,8 @@ falls, mist drifts); at night the app draws a still frame once a second.
 import datetime
 import math
 
-from ..utils.canvas import GREY, Canvas
-from ..utils.text import DAY_NAMES, TINY, draw_text, text_width
+from ..utils.canvas import GREY, BlendCanvas
+from ..utils.text import DAY_NAMES, text_width
 from .base import Screen
 
 WHITE = (215, 215, 215)
@@ -140,16 +140,7 @@ def pick_days(forecast, now, count=2):
     return out
 
 
-class WeatherCanvas(Canvas):
-    def put(self, x, y, colour, a=1.0):
-        """Put a pixel at float coordinates, blending with what's there by `a` (0..1)."""
-        x, y = int(math.floor(x)), int(math.floor(y))
-        if 0 <= x < self.w and 0 <= y < self.h and a > 0:
-            if a < 1:
-                old = self.px[y * self.w + x]
-                colour = tuple(int(old[i] * (1 - a) + colour[i] * a) for i in range(3))
-            self.px[y * self.w + x] = tuple(int(v) for v in colour)
-
+class WeatherCanvas(BlendCanvas):
     def shape(self, inside, x0, y0, x1, y1, colour_at, ss=4):
         """Anti-aliased fill: `inside(x, y)` is tested on ss x ss samples per pixel; colour_at(px, py) the colour."""
         for py in range(int(math.floor(y0)), int(math.ceil(y1)) + 1):
@@ -158,16 +149,9 @@ class WeatherCanvas(Canvas):
                 if n:
                     self.put(px, py, colour_at(px, py), n / ss / ss)
 
-    def hline(self, x0, x1, y, c):
-        for x in range(x0, x1 + 1):
-            self.put(x, y, c)
-
     def vline(self, x, y0, y1, c):
         for y in range(y0, y1 + 1):
             self.put(x, y, c)
-
-    def text(self, s, x, y, colour):
-        return draw_text(self, s, x, y, colour, TINY)
 
 
 # ---------------------------------------------------------------- icons ----------------------------------------
