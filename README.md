@@ -20,6 +20,7 @@ An [AppDaemon](https://appdaemon.readthedocs.io/) app that shows Home Assistant 
 - **Animation:** a screen can set its own `frame_rate`, redrawn faster only while it's showing.
 - **Live view in a browser:** mirror what a matrix shows, or preview any screen at up to 30 frames a second, from AppDaemon's web server.
 - **Clock screen:** the time in nine animated styles, from a classic face with a sweeping second hand to a flip clock, a sun arc or digital rain, with the date if wanted.
+- **Christmas screen:** 31 animated festive scenes, from carol singers to Santa crossing the moon: a different one each day of December, or one you choose.
 - **Stars screen:** weekly star points for children, with a WELL DONE pop-up when a star is earned.
 - **Network screen:** internet speed in big digits with the line in use and latency, and a failover alert.
 - **Night dimming:** dim every screen (and stop flashing and fast animation) between two times.
@@ -303,6 +304,22 @@ The hands sweep and the digits move at `frame_rate` (10 a second unless set) whi
 ```
 
 [Config docs](docs/screens/clock.md): every option, with a note on each style.
+
+### Christmas screen
+
+31 animated festive scenes. Without a `style` it joins the rotation in December and shows a different scene each day;
+with one it always shows that scene. It needs no entities.
+
+![The 31 Christmas scenes](docs/christmas.png)
+
+```yaml
+    christmas:
+      christmas:
+        # style: skating   # leave out for a different scene each day of December
+      dwell: 30
+```
+
+[Config docs](docs/screens/christmas.md): every option, the scene names and which day shows what.
 
 ### Aquarium screen
 
